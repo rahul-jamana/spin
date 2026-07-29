@@ -180,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function loadStoredData() {
-  const savedProblems = localStorage.getItem('hackathon_problems_pool_v6');
+  const savedProblems = localStorage.getItem('hackathon_problems_pool_v7');
   if (savedProblems) {
     try {
       appState.problems = JSON.parse(savedProblems);
@@ -192,7 +192,7 @@ function loadStoredData() {
     saveProblems();
   }
 
-  const savedAssignments = localStorage.getItem('hackathon_assigned_teams_v6');
+  const savedAssignments = localStorage.getItem('hackathon_assigned_teams_v7');
   if (savedAssignments) {
     try {
       appState.assignedTeams = JSON.parse(savedAssignments);
@@ -203,11 +203,11 @@ function loadStoredData() {
 }
 
 function saveProblems() {
-  localStorage.setItem('hackathon_problems_pool_v6', JSON.stringify(appState.problems));
+  localStorage.setItem('hackathon_problems_pool_v7', JSON.stringify(appState.problems));
 }
 
 function saveAssignments() {
-  localStorage.setItem('hackathon_assigned_teams_v6', JSON.stringify(appState.assignedTeams));
+  localStorage.setItem('hackathon_assigned_teams_v7', JSON.stringify(appState.assignedTeams));
 }
 
 // Audio Ticker Sound
@@ -270,18 +270,31 @@ function initCanvas() {
   drawWheel();
 }
 
-// Strict Branch Filtering: Excludes claimed problems permanently from the wheel!
+// Strict Filtering: Completely excludes ALL claimed problem IDs & Titles!
 function getFilteredProblems() {
   const b1 = document.getElementById('s1Branch')?.value || '';
   const b2 = document.getElementById('s2Branch')?.value || '';
 
   let available = appState.problems;
 
-  // Filter out claimed problems if preventDuplicates is true
-  if (appState.preventDuplicates) {
-    const claimedIds = new Set(appState.assignedTeams.map(t => t.problem.id));
-    available = available.filter(p => !claimedIds.has(p.id));
-  }
+  // Build a strict Set of claimed IDs & Titles from assigned teams
+  const claimedKeys = new Set();
+  appState.assignedTeams.forEach(t => {
+    if (t.problem) {
+      if (t.problem.id) claimedKeys.add(String(t.problem.id).trim().toUpperCase());
+      if (t.problem.displayId) claimedKeys.add(String(t.problem.displayId).trim().toUpperCase());
+      if (t.problem.title) claimedKeys.add(String(t.problem.title).trim().toLowerCase());
+    }
+  });
+
+  // Filter out any claimed problems OR problems marked as claimed
+  available = available.filter(p => {
+    if (p.claimed) return false;
+    const pIdKey = String(p.id).trim().toUpperCase();
+    const pTitleKey = String(p.title).trim().toLowerCase();
+    if (claimedKeys.has(pIdKey) || claimedKeys.has(pTitleKey)) return false;
+    return true;
+  });
 
   if (!b1 && !b2) return available;
 
@@ -294,7 +307,7 @@ function getFilteredProblems() {
   return filtered;
 }
 
-// Draw Wheel Function - Uses exact Problem ID (e.g., PS-1, PS-2, PS-5) of remaining unassigned problems!
+// Draw Wheel Function - Slices show exact unassigned problem IDs (e.g. PS-1, PS-2, PS-4)
 function drawWheel() {
   if (!ctx) return;
   const size = 500;
@@ -319,12 +332,13 @@ function drawWheel() {
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    ctx.fillStyle = '#cbd5e1';
-    ctx.font = 'bold 15px Inter, sans-serif';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 16px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.fillText('All Problems Allocated!', centerX, centerY - 10);
+    ctx.fillStyle = '#cbd5e1';
     ctx.font = '12px Inter, sans-serif';
-    ctx.fillText('Clear log in Admin Panel to spin again', centerX, centerY + 12);
+    ctx.fillText('Clear Log in Admin Panel to reset', centerX, centerY + 12);
     ctx.restore();
     return;
   }
@@ -368,7 +382,7 @@ function drawWheel() {
 
     ctx.font = `bold ${fontSize}px "Outfit", sans-serif`;
 
-    // Render EXACT problem ID (e.g. PS-2, PS-5) so assigned numbers disappear!
+    // Render EXACT problem ID (e.g. PS-1, PS-2, PS-4...) so claimed numbers disappear!
     const sliceLabel = item.id;
     ctx.fillText(sliceLabel, radius - 25, fontSize / 3.2);
     ctx.restore();
@@ -468,6 +482,11 @@ function determineWinner() {
 
   const wonProblem = problems[winIndex];
 
+  // Mark problem as claimed in state
+  wonProblem.claimed = true;
+  const stateMatch = appState.problems.find(p => p.id === wonProblem.id);
+  if (stateMatch) stateMatch.claimed = true;
+
   const assignmentRecord = {
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     team: appState.currentTeam,
@@ -478,6 +497,8 @@ function determineWinner() {
   };
 
   appState.assignedTeams.unshift(assignmentRecord);
+  
+  saveProblems();
   saveAssignments();
 
   playWinSound();
@@ -556,7 +577,7 @@ function updateUI() {
   drawWheel();
 
   const totalPs = appState.problems.length;
-  const claimedCount = new Set(appState.assignedTeams.map(t => t.problem.id)).size;
+  const claimedCount = appState.problems.filter(p => p.claimed).length;
   const availPs = totalPs - claimedCount;
 
   document.getElementById('totalCountBadge').textContent = totalPs;
@@ -653,16 +674,20 @@ function renderAdminProblemsList() {
     return;
   }
 
-  container.innerHTML = appState.problems.map((p, idx) => {
+  container.innerHTML = appState.problems.map((p) => {
     const psLabel = p.id;
     const branchBadges = p.branches.map(b => 
       `<span class="tag" style="background:${BRANCHES[b]?.color || '#4f46e5'}; font-size:0.65rem; padding:0.1rem 0.35rem; margin-right:0.2rem;">${b}</span>`
     ).join('');
 
+    const statusBadge = p.claimed 
+      ? `<span style="color:#dc2626; font-weight:700; font-size:0.75rem;">[ASSIGNED]</span>`
+      : `<span style="color:#16a34a; font-weight:700; font-size:0.75rem;">[AVAILABLE]</span>`;
+
     return `
       <div class="admin-item">
         <div style="flex:1;">
-          <div><span class="code-badge">${psLabel}</span> <strong>${p.title}</strong></div>
+          <div><span class="code-badge">${psLabel}</span> <strong>${p.title}</strong> ${statusBadge}</div>
           <div style="font-size:0.75rem; color:var(--text-dim); margin-top:0.3rem; display:flex; align-items:center; gap:0.4rem;">
             <span>Branches:</span> ${branchBadges}
           </div>
@@ -696,7 +721,8 @@ function handleAddProblem(e) {
     id: newId,
     title: title,
     description: description || 'No detailed description provided.',
-    branches: branches
+    branches: branches,
+    claimed: false
   };
 
   appState.problems.push(newProblem);
@@ -728,19 +754,26 @@ function deleteAllProblems() {
   }
 }
 
-// Clear Assigned Teams Log History
+// Clear Assigned Teams Log History & Unclaim all problems
 function clearAssignments() {
-  if (confirm('⚠️ Are you sure you want to clear all assigned teams records?')) {
+  if (confirm('⚠️ Are you sure you want to clear all assigned teams records? This will restore all claimed problems back to the wheel.')) {
     appState.assignedTeams = [];
+    appState.problems.forEach(p => p.claimed = false);
+    saveProblems();
     saveAssignments();
     updateUI();
-    showToast('🗑️ Assigned teams log cleared.');
+    showToast('🗑️ Log cleared! All problem statements restored to wheel.');
   }
 }
 
 window.deleteAssignment = function(index) {
   if (confirm('Remove this team assignment record?')) {
-    appState.assignedTeams.splice(index, 1);
+    const deletedRec = appState.assignedTeams.splice(index, 1)[0];
+    if (deletedRec && deletedRec.problem) {
+      const match = appState.problems.find(p => p.id === deletedRec.problem.id || p.title === deletedRec.problem.title);
+      if (match) match.claimed = false;
+    }
+    saveProblems();
     saveAssignments();
     updateUI();
     showToast('🗑️ Team assignment removed.');
@@ -781,9 +814,9 @@ function exportAssignedCSV() {
 
 function resetAllData() {
   if (confirm('Restore default problem statements and reset allocations?')) {
-    localStorage.removeItem('hackathon_problems_pool_v6');
-    localStorage.removeItem('hackathon_assigned_teams_v6');
-    appState.problems = [...DEFAULT_PROBLEMS];
+    localStorage.removeItem('hackathon_problems_pool_v7');
+    localStorage.removeItem('hackathon_assigned_teams_v7');
+    appState.problems = DEFAULT_PROBLEMS.map(p => ({ ...p, claimed: false }));
     appState.assignedTeams = [];
     saveProblems();
     saveAssignments();
