@@ -13,7 +13,7 @@
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -223,13 +223,13 @@
 
   <!-- Admin Panel Modal -->
   <div class="modal-overlay" id="adminModal">
-    <div class="modal-content" style="max-width:700px;">
+    <div class="modal-content" style="max-width:720px;">
       <div class="modal-header">
         <h3 class="modal-title"><i class="fa-solid fa-gear"></i> Admin Panel</h3>
         <button class="modal-close" id="closeAdminBtn">&times;</button>
       </div>
 
-      <!-- Simplified Add Problem Form -->
+      <!-- Add Problem Form -->
       <div style="background:#0f172a; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
         <h4 style="margin-bottom:1rem; font-family:var(--font-heading); color:#38bdf8;">Add New Problem Statement</h4>
         
@@ -269,10 +269,16 @@
         <!-- Dynamic items -->
       </div>
 
-      <div style="border-top:1px solid var(--border-color); padding-top:1rem; display:flex; justify-content:space-between; align-items:center;">
-        <button class="btn btn-danger" id="resetAllBtn">
-          <i class="fa-solid fa-rotate-left"></i> Reset System Defaults
-        </button>
+      <!-- Admin Actions Bar -->
+      <div style="border-top:1px solid var(--border-color); padding-top:1rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button class="btn btn-danger" id="deleteAllProblemsBtn" style="padding:0.5rem 0.9rem; font-size:0.85rem;">
+            <i class="fa-solid fa-trash-can"></i> Delete All Problems
+          </button>
+          <button class="btn btn-secondary" id="resetAllBtn" style="padding:0.5rem 0.9rem; font-size:0.85rem;">
+            <i class="fa-solid fa-rotate-left"></i> Restore Defaults
+          </button>
+        </div>
         <button class="btn btn-secondary" onclick="closeAdminModal()">Close</button>
       </div>
     </div>
@@ -280,6 +286,6 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="app.js?v=7"></script>
+  <script src="app.js?v=8"></script>
 </body>
 </html>

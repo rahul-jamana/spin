@@ -321,7 +321,7 @@ function drawWheel() {
     ctx.fillStyle = '#cbd5e1';
     ctx.font = 'bold 16px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('All Problems Assigned!', centerX, centerY);
+    ctx.fillText('No Problems Available!', centerX, centerY);
     ctx.restore();
     return;
   }
@@ -623,7 +623,10 @@ function setupEventListeners() {
 
   document.getElementById('addProblemForm')?.addEventListener('submit', handleAddProblem);
   document.getElementById('exportCsvBtn')?.addEventListener('click', exportAssignedCSV);
+  
+  // Admin Reset & Delete All Actions
   document.getElementById('resetAllBtn')?.addEventListener('click', resetAllData);
+  document.getElementById('deleteAllProblemsBtn')?.addEventListener('click', deleteAllProblems);
 
   document.getElementById('printCardBtn')?.addEventListener('click', () => {
     window.print();
@@ -643,6 +646,11 @@ function closeAdminModal() {
 function renderAdminProblemsList() {
   const container = document.getElementById('adminProblemsList');
   if (!container) return;
+
+  if (appState.problems.length === 0) {
+    container.innerHTML = `<div class="empty-state" style="padding:1.5rem;">No problem statements in pool. Add new ones above!</div>`;
+    return;
+  }
 
   container.innerHTML = appState.problems.map((p, idx) => {
     const psLabel = `PS-${idx + 1}`;
@@ -680,7 +688,6 @@ function handleAddProblem(e) {
     return;
   }
 
-  // Generate unique ID
   const nextNumber = appState.problems.length + 1;
   const newId = `PS-${nextNumber}`;
 
@@ -701,7 +708,7 @@ function handleAddProblem(e) {
 }
 
 window.deleteProblem = function(targetId) {
-  if (confirm(`Are you sure you want to delete this problem statement?`)) {
+  if (confirm(`Delete this problem statement?`)) {
     appState.problems = appState.problems.filter(p => p.id !== targetId);
     saveProblems();
     renderAdminProblemsList();
@@ -709,6 +716,17 @@ window.deleteProblem = function(targetId) {
     showToast('🗑️ Problem statement deleted.');
   }
 };
+
+// Delete All Problems
+function deleteAllProblems() {
+  if (confirm('⚠️ Are you sure you want to delete ALL problem statements from the pool?')) {
+    appState.problems = [];
+    saveProblems();
+    renderAdminProblemsList();
+    updateUI();
+    showToast('🗑️ All problem statements deleted from pool.');
+  }
+}
 
 function exportAssignedCSV() {
   if (appState.assignedTeams.length === 0) {
@@ -743,7 +761,7 @@ function exportAssignedCSV() {
 }
 
 function resetAllData() {
-  if (confirm('Reset all allocations and restore default problems?')) {
+  if (confirm('Restore default problem statements and reset allocations?')) {
     localStorage.removeItem('hackathon_problems_pool_v6');
     localStorage.removeItem('hackathon_assigned_teams_v6');
     appState.problems = [...DEFAULT_PROBLEMS];
@@ -751,7 +769,7 @@ function resetAllData() {
     saveProblems();
     saveAssignments();
     updateUI();
-    showToast('🔄 System reset to defaults.');
+    showToast('🔄 Restored default problem pool.');
   }
 }
 
