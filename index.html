@@ -13,7 +13,7 @@
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
@@ -229,49 +229,43 @@
         <button class="modal-close" id="closeAdminBtn">&times;</button>
       </div>
 
-      <!-- Add Problem Form -->
+      <!-- Simplified Add Problem Form -->
       <div style="background:#0f172a; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
-        <h4 style="margin-bottom:1rem; font-family:var(--font-heading); color:#38bdf8;">Add Problem Statement</h4>
+        <h4 style="margin-bottom:1rem; font-family:var(--font-heading); color:#38bdf8;">Add New Problem Statement</h4>
         
         <form id="addProblemForm">
-          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:1rem;">
-            <div class="form-group">
-              <label class="form-label">Problem ID</label>
-              <input type="text" id="newPsId" class="form-control" placeholder="e.g. PS-21" required>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Problem Title</label>
-              <input type="text" id="newPsTitle" class="form-control" placeholder="Title" required>
-            </div>
+          <div class="form-group">
+            <label class="form-label">Problem Title</label>
+            <input type="text" id="newPsTitle" class="form-control" placeholder="Enter problem statement title..." required>
           </div>
 
           <div class="form-group">
             <label class="form-label">Target Engineering Branches</label>
             <div style="display:flex; flex-wrap:wrap; gap:0.75rem; background:#1e293b; padding:0.75rem; border-radius:var(--radius-sm);">
-              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="CS" checked> Computer Science (CS)</label>
-              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="DS"> Data Science (DS)</label>
-              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="Agri"> Agriculture (Agri)</label>
-              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="Aero"> Aerospace (Aero)</label>
-              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="Mech"> Mechanical (Mech)</label>
-              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="EEE"> EEE</label>
-              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="ECE"> ECE</label>
+              <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="branch-checkbox" value="CS" checked> CS</label>
+              <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="branch-checkbox" value="DS"> DS</label>
+              <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="branch-checkbox" value="Agri"> Agri</label>
+              <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="branch-checkbox" value="Aero"> Aero</label>
+              <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="branch-checkbox" value="Mech"> Mech</label>
+              <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="branch-checkbox" value="EEE"> EEE</label>
+              <label style="font-size:0.85rem; cursor:pointer;"><input type="checkbox" class="branch-checkbox" value="ECE"> ECE</label>
             </div>
           </div>
 
           <div class="form-group">
-            <label class="form-label">Description</label>
+            <label class="form-label">Description (Optional)</label>
             <textarea id="newPsDesc" class="form-control" rows="2" placeholder="Brief problem statement description..."></textarea>
           </div>
 
           <button type="submit" class="btn btn-accent">
-            <i class="fa-solid fa-plus"></i> Add Problem
+            <i class="fa-solid fa-plus"></i> Add Problem Statement
           </button>
         </form>
       </div>
 
       <!-- Problem Pool List -->
       <h4 style="margin-bottom:0.75rem; font-family:var(--font-heading);">Problem Statements Pool</h4>
-      <div id="adminProblemsList" style="max-height:220px; overflow-y:auto; margin-bottom:1.5rem;">
+      <div id="adminProblemsList" style="max-height:240px; overflow-y:auto; margin-bottom:1.5rem;">
         <!-- Dynamic items -->
       </div>
 
@@ -286,6 +280,6 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
 </body>
 </html>

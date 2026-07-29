@@ -1,6 +1,3 @@
-// Force purge old browser cache
-localStorage.clear();
-
 // Branch Definitions & Classic Colors
 const BRANCHES = {
   CS: { name: 'Computer Science', code: 'CS', color: '#4f46e5' },
@@ -12,7 +9,7 @@ const BRANCHES = {
   ECE: { name: 'Electronics & Communication', code: 'ECE', color: '#db2777' }
 };
 
-// Default Clean Problems Pool (PS-1 to PS-20)
+// Default Problem Statements Pool
 const DEFAULT_PROBLEMS = [
   {
     id: 'PS-1',
@@ -174,7 +171,7 @@ let spinDeceleration = 0.985;
 let animationFrameId = null;
 let audioCtx = null;
 
-// Initialize
+// Initialize App
 document.addEventListener('DOMContentLoaded', () => {
   loadStoredData();
   initCanvas();
@@ -183,7 +180,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 function loadStoredData() {
-  const savedProblems = localStorage.getItem('hackathon_problems_v5_pure');
+  const savedProblems = localStorage.getItem('hackathon_problems_pool_v6');
   if (savedProblems) {
     try {
       appState.problems = JSON.parse(savedProblems);
@@ -195,7 +192,7 @@ function loadStoredData() {
     saveProblems();
   }
 
-  const savedAssignments = localStorage.getItem('hackathon_assigned_teams_v5');
+  const savedAssignments = localStorage.getItem('hackathon_assigned_teams_v6');
   if (savedAssignments) {
     try {
       appState.assignedTeams = JSON.parse(savedAssignments);
@@ -206,14 +203,14 @@ function loadStoredData() {
 }
 
 function saveProblems() {
-  localStorage.setItem('hackathon_problems_v5_pure', JSON.stringify(appState.problems));
+  localStorage.setItem('hackathon_problems_pool_v6', JSON.stringify(appState.problems));
 }
 
 function saveAssignments() {
-  localStorage.setItem('hackathon_assigned_teams_v5', JSON.stringify(appState.assignedTeams));
+  localStorage.setItem('hackathon_assigned_teams_v6', JSON.stringify(appState.assignedTeams));
 }
 
-// Ticker sound
+// Audio Ticker Sound
 function playTickSound() {
   try {
     if (!audioCtx) {
@@ -279,6 +276,7 @@ function getFilteredProblems() {
 
   let available = appState.problems;
 
+  // Filter out claimed problems if preventDuplicates is true
   if (appState.preventDuplicates) {
     const claimedIds = new Set(appState.assignedTeams.map(t => t.problem.id));
     available = available.filter(p => !claimedIds.has(p.id));
@@ -295,7 +293,7 @@ function getFilteredProblems() {
   return filtered.length > 0 ? filtered : available;
 }
 
-// Draw Wheel Function - ALWAYS Labeled strictly as PS-1, PS-2, PS-3, ... PS-N
+// Draw Wheel Function - Labeled strictly as PS-1, PS-2, PS-3, ... PS-N
 function drawWheel() {
   if (!ctx) return;
   const size = 500;
@@ -330,7 +328,7 @@ function drawWheel() {
 
   const sliceAngle = (2 * Math.PI) / numSlices;
   
-  // High contrast vibrant classic colors
+  // Vibrant Classic Colors for wheel slices
   const sliceColors = [
     '#2563eb', '#10b981', '#6366f1', '#f59e0b', 
     '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444',
@@ -363,14 +361,13 @@ function drawWheel() {
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
 
-    // Auto font sizing for crisp readability
+    // Auto font sizing
     let fontSize = 16;
     if (numSlices > 12) fontSize = 14;
     if (numSlices > 20) fontSize = 12;
 
     ctx.font = `bold ${fontSize}px "Outfit", sans-serif`;
 
-    // Strictly PS-1, PS-2, PS-3 ... PS-N
     const sliceLabel = `PS-${i + 1}`;
     ctx.fillText(sliceLabel, radius - 25, fontSize / 3.2);
     ctx.restore();
@@ -385,7 +382,7 @@ function drawWheel() {
   ctx.strokeStyle = '#4f46e5';
   ctx.stroke();
 
-  // Center Knob with SPIN text
+  // Center Knob
   ctx.beginPath();
   ctx.arc(centerX, centerY, 44, 0, 2 * Math.PI);
   ctx.fillStyle = '#0f172a';
@@ -395,7 +392,7 @@ function drawWheel() {
   ctx.stroke();
 }
 
-// Spin Animation Logic
+// Spin Animation
 let lastPassedSliceIndex = -1;
 
 function spinWheel() {
@@ -580,7 +577,7 @@ function updateUI() {
     const tags = [b1, b2].filter(Boolean).map(b => 
       `<span class="tag" style="background:${BRANCHES[b]?.color}">${BRANCHES[b]?.code}</span>`
     ).join(' + ');
-    banner.innerHTML = `Wheel loaded with <strong>${numAvailable} problems</strong> (PS-1 to PS-${numAvailable}) for: <div class="tag-group">${tags}</div>`;
+    banner.innerHTML = `Loaded <strong>${numAvailable} problems</strong> (PS-1 to PS-${numAvailable}) for: <div class="tag-group">${tags}</div>`;
   } else {
     banner.innerHTML = `<span>Wheel loaded with <strong>${numAvailable} problems</strong> (PS-1 to PS-${numAvailable})</span>`;
   }
@@ -633,7 +630,7 @@ function setupEventListeners() {
   });
 }
 
-// Admin Modal Handlers
+// Admin Panel Modal Handlers
 function openAdminModal() {
   renderAdminProblemsList();
   document.getElementById('adminModal')?.classList.add('active');
@@ -649,15 +646,19 @@ function renderAdminProblemsList() {
 
   container.innerHTML = appState.problems.map((p, idx) => {
     const psLabel = `PS-${idx + 1}`;
+    const branchBadges = p.branches.map(b => 
+      `<span class="tag" style="background:${BRANCHES[b]?.color || '#4f46e5'}; font-size:0.65rem; padding:0.1rem 0.35rem; margin-right:0.2rem;">${b}</span>`
+    ).join('');
+
     return `
       <div class="admin-item">
-        <div>
-          <span class="code-badge">${psLabel}</span> <strong>${p.title}</strong>
-          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:0.25rem;">
-            Branches: ${p.branches.join(', ')}
+        <div style="flex:1;">
+          <div><span class="code-badge">${psLabel}</span> <strong>${p.title}</strong></div>
+          <div style="font-size:0.75rem; color:var(--text-dim); margin-top:0.3rem; display:flex; align-items:center; gap:0.4rem;">
+            <span>Branches:</span> ${branchBadges}
           </div>
         </div>
-        <button class="btn btn-danger-sm" onclick="deleteProblem('${p.id}')">
+        <button class="btn btn-danger-sm" onclick="deleteProblem('${p.id}')" title="Delete Problem">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>
@@ -668,43 +669,44 @@ function renderAdminProblemsList() {
 function handleAddProblem(e) {
   e.preventDefault();
 
-  const id = document.getElementById('newPsId').value.trim();
   const title = document.getElementById('newPsTitle').value.trim();
   const description = document.getElementById('newPsDesc').value.trim();
 
   const checkboxes = document.querySelectorAll('.branch-checkbox:checked');
   const branches = Array.from(checkboxes).map(cb => cb.value);
 
-  if (!id || !title || branches.length === 0) {
-    showToast('⚠️ Please enter ID, Title, and select at least 1 branch!');
+  if (!title || branches.length === 0) {
+    showToast('⚠️ Please enter Title and select at least 1 branch!');
     return;
   }
 
-  const formattedId = id.toUpperCase().startsWith('PS-') ? id.toUpperCase() : `PS-${id}`;
+  // Generate unique ID
+  const nextNumber = appState.problems.length + 1;
+  const newId = `PS-${nextNumber}`;
 
   const newProblem = {
-    id: formattedId,
-    title,
+    id: newId,
+    title: title,
     description: description || 'No detailed description provided.',
-    branches
+    branches: branches
   };
 
   appState.problems.push(newProblem);
   saveProblems();
 
-  showToast(`✅ ${formattedId} Added to Spinner Pool!`);
+  showToast(`✅ ${newId} Added to Spinner Pool!`);
   document.getElementById('addProblemForm').reset();
   renderAdminProblemsList();
   updateUI();
 }
 
-window.deleteProblem = function(id) {
-  if (confirm(`Delete problem ${id}?`)) {
-    appState.problems = appState.problems.filter(p => p.id !== id);
+window.deleteProblem = function(targetId) {
+  if (confirm(`Are you sure you want to delete this problem statement?`)) {
+    appState.problems = appState.problems.filter(p => p.id !== targetId);
     saveProblems();
     renderAdminProblemsList();
     updateUI();
-    showToast('Deleted problem.');
+    showToast('🗑️ Problem statement deleted.');
   }
 };
 
@@ -742,7 +744,8 @@ function exportAssignedCSV() {
 
 function resetAllData() {
   if (confirm('Reset all allocations and restore default problems?')) {
-    localStorage.clear();
+    localStorage.removeItem('hackathon_problems_pool_v6');
+    localStorage.removeItem('hackathon_assigned_teams_v6');
     appState.problems = [...DEFAULT_PROBLEMS];
     appState.assignedTeams = [];
     saveProblems();
