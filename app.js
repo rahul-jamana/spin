@@ -270,7 +270,7 @@ function initCanvas() {
   drawWheel();
 }
 
-// Strict Branch Filtering: Only returns problems tagged with the selected student duo's branch!
+// Strict Branch Filtering
 function getFilteredProblems() {
   const b1 = document.getElementById('s1Branch')?.value || '';
   const b2 = document.getElementById('s2Branch')?.value || '';
@@ -283,12 +283,9 @@ function getFilteredProblems() {
     available = available.filter(p => !claimedIds.has(p.id));
   }
 
-  // If no branch is selected yet, return the full available pool
   if (!b1 && !b2) return available;
 
   const selectedBranches = [b1, b2].filter(Boolean);
-  
-  // Filter STRICTLY for problem statements matching Student 1 or Student 2's branch
   const filtered = available.filter(p => {
     if (p.branches.includes('All')) return true;
     return selectedBranches.some(b => p.branches.includes(b));
@@ -297,7 +294,7 @@ function getFilteredProblems() {
   return filtered;
 }
 
-// Draw Wheel Function - Labeled strictly as PS-1, PS-2, PS-3, ... PS-N
+// Draw Wheel Function
 function drawWheel() {
   if (!ctx) return;
   const size = 500;
@@ -325,16 +322,15 @@ function drawWheel() {
     ctx.fillStyle = '#cbd5e1';
     ctx.font = 'bold 15px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('No Problems for Selected Branch', centerX, centerY - 10);
+    ctx.fillText('No Problems Available', centerX, centerY - 10);
     ctx.font = '12px Inter, sans-serif';
-    ctx.fillText('Add matching problems in Admin Panel', centerX, centerY + 12);
+    ctx.fillText('Select different branch or reset log', centerX, centerY + 12);
     ctx.restore();
     return;
   }
 
   const sliceAngle = (2 * Math.PI) / numSlices;
   
-  // Vibrant Classic Colors for wheel slices
   const sliceColors = [
     '#2563eb', '#10b981', '#6366f1', '#f59e0b', 
     '#ec4899', '#8b5cf6', '#06b6d4', '#ef4444',
@@ -349,7 +345,6 @@ function drawWheel() {
     const startA = i * sliceAngle;
     const endA = (i + 1) * sliceAngle;
 
-    // Slice Background
     ctx.beginPath();
     ctx.moveTo(0, 0);
     ctx.arc(0, 0, radius, startA, endA);
@@ -361,13 +356,11 @@ function drawWheel() {
     ctx.strokeStyle = '#0f172a';
     ctx.stroke();
 
-    // Render Slice Text Label: PS-1, PS-2, PS-3, ..., PS-N
     ctx.save();
     ctx.rotate(startA + sliceAngle / 2);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#ffffff';
 
-    // Auto font sizing
     let fontSize = 16;
     if (numSlices > 12) fontSize = 14;
     if (numSlices > 20) fontSize = 12;
@@ -381,14 +374,12 @@ function drawWheel() {
 
   ctx.restore();
 
-  // Outer Rim
   ctx.beginPath();
   ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
   ctx.lineWidth = 8;
   ctx.strokeStyle = '#4f46e5';
   ctx.stroke();
 
-  // Center Knob
   ctx.beginPath();
   ctx.arc(centerX, centerY, 44, 0, 2 * Math.PI);
   ctx.fillStyle = '#0f172a';
@@ -494,7 +485,6 @@ function determineWinner() {
   updateUI();
 }
 
-// Particle Confetti
 function triggerConfetti() {
   const canvasConf = document.getElementById('confettiCanvas');
   if (!canvasConf) return;
@@ -537,7 +527,6 @@ function triggerConfetti() {
   drawConfetti();
 }
 
-// Victory Modal
 function showResultModal(record) {
   const modal = document.getElementById('victoryModal');
   if (!modal) return;
@@ -562,7 +551,6 @@ function closeResultModal() {
   document.getElementById('victoryModal')?.classList.remove('active');
 }
 
-// UI Updates
 function updateUI() {
   drawWheel();
 
@@ -596,11 +584,11 @@ function renderAssignedTable() {
   if (!tbody) return;
 
   if (appState.assignedTeams.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No teams assigned yet. Enter team details & spin!</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" class="empty-state">No teams assigned yet. Enter team details & spin!</td></tr>`;
     return;
   }
 
-  tbody.innerHTML = appState.assignedTeams.map(rec => {
+  tbody.innerHTML = appState.assignedTeams.map((rec, index) => {
     const psLabel = rec.problem.displayId || rec.problem.id;
     return `
       <tr>
@@ -612,6 +600,11 @@ function renderAssignedTable() {
         <td><span class="code-badge">${psLabel}</span></td>
         <td>${rec.problem.title}</td>
         <td style="font-size:0.8rem; color:var(--text-dim);">${rec.timestamp}</td>
+        <td style="text-align:center;">
+          <button class="btn btn-danger-sm" onclick="deleteAssignment(${index})" title="Remove Team Assignment">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </td>
       </tr>
     `;
   }).join('');
@@ -630,15 +623,17 @@ function setupEventListeners() {
   document.getElementById('addProblemForm')?.addEventListener('submit', handleAddProblem);
   document.getElementById('exportCsvBtn')?.addEventListener('click', exportAssignedCSV);
   
+  // Admin & Table Reset/Clear Handlers
   document.getElementById('resetAllBtn')?.addEventListener('click', resetAllData);
   document.getElementById('deleteAllProblemsBtn')?.addEventListener('click', deleteAllProblems);
+  document.getElementById('clearAssignmentsModalBtn')?.addEventListener('click', clearAssignments);
+  document.getElementById('clearLogDirectBtn')?.addEventListener('click', clearAssignments);
 
   document.getElementById('printCardBtn')?.addEventListener('click', () => {
     window.print();
   });
 }
 
-// Admin Panel Modal Handlers
 function openAdminModal() {
   renderAdminProblemsList();
   document.getElementById('adminModal')?.classList.add('active');
@@ -732,6 +727,25 @@ function deleteAllProblems() {
   }
 }
 
+// Clear Assigned Teams Log History
+function clearAssignments() {
+  if (confirm('⚠️ Are you sure you want to clear all assigned teams records?')) {
+    appState.assignedTeams = [];
+    saveAssignments();
+    updateUI();
+    showToast('🗑️ Assigned teams log cleared.');
+  }
+}
+
+window.deleteAssignment = function(index) {
+  if (confirm('Remove this team assignment record?')) {
+    appState.assignedTeams.splice(index, 1);
+    saveAssignments();
+    updateUI();
+    showToast('🗑️ Team assignment removed.');
+  }
+};
+
 function exportAssignedCSV() {
   if (appState.assignedTeams.length === 0) {
     showToast('⚠️ No records to export.');
@@ -755,7 +769,7 @@ function exportAssignedCSV() {
     csvContent += row + '\n';
   });
 
-  const encodedUri = encodeURI(csvContent);
+  const encodedUri = encodeURI(encodeURI(csvContent));
   const link = document.createElement('a');
   link.setAttribute('href', encodedUri);
   link.setAttribute('download', `hackathon_teams_${Date.now()}.csv`);

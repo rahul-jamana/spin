@@ -13,7 +13,7 @@
   <!-- FontAwesome -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
-  <link rel="stylesheet" href="styles.css?v=12">
+  <link rel="stylesheet" href="styles.css?v=13">
 </head>
 <body>
 
@@ -147,9 +147,14 @@
         <h2 class="panel-title" style="margin-bottom:0;">
           <i class="fa-solid fa-list-check"></i> Assigned Teams Log
         </h2>
-        <button class="btn btn-secondary" id="exportCsvBtn" style="padding:0.4rem 0.9rem; font-size:0.85rem;">
-          <i class="fa-solid fa-file-csv"></i> Download CSV
-        </button>
+        <div style="display:flex; gap:0.5rem;">
+          <button class="btn btn-danger-sm" id="clearLogDirectBtn" style="padding:0.4rem 0.8rem; font-size:0.85rem;" title="Clear Log">
+            <i class="fa-solid fa-broom"></i> Clear Log
+          </button>
+          <button class="btn btn-secondary" id="exportCsvBtn" style="padding:0.4rem 0.9rem; font-size:0.85rem;">
+            <i class="fa-solid fa-file-csv"></i> Download CSV
+          </button>
+        </div>
       </div>
 
       <div class="table-responsive">
@@ -161,11 +166,12 @@
               <th>Problem ID</th>
               <th>Assigned Problem Title</th>
               <th>Time</th>
+              <th style="width:60px; text-align:center;">Action</th>
             </tr>
           </thead>
           <tbody id="assignedTeamsTbody">
             <tr>
-              <td colspan="5" class="empty-state">No teams assigned yet. Fill details & spin!</td>
+              <td colspan="6" class="empty-state">No teams assigned yet. Fill details & spin!</td>
             </tr>
           </tbody>
         </table>
@@ -265,17 +271,20 @@
 
       <!-- Problem Pool List -->
       <h4 style="margin-bottom:0.75rem; font-family:var(--font-heading);">Problem Statements Pool</h4>
-      <div id="adminProblemsList" style="max-height:240px; overflow-y:auto; margin-bottom:1.5rem;">
+      <div id="adminProblemsList" style="max-height:200px; overflow-y:auto; margin-bottom:1.5rem;">
         <!-- Dynamic items -->
       </div>
 
       <!-- Admin Actions Bar -->
       <div style="border-top:1px solid var(--border-color); padding-top:1rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.75rem;">
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button class="btn btn-danger" id="deleteAllProblemsBtn" style="padding:0.5rem 0.9rem; font-size:0.85rem;">
+          <button class="btn btn-danger" id="clearAssignmentsModalBtn" style="padding:0.5rem 0.85rem; font-size:0.85rem;">
+            <i class="fa-solid fa-broom"></i> Clear Assigned Teams Log
+          </button>
+          <button class="btn btn-danger" id="deleteAllProblemsBtn" style="padding:0.5rem 0.85rem; font-size:0.85rem;">
             <i class="fa-solid fa-trash-can"></i> Delete All Problems
           </button>
-          <button class="btn btn-secondary" id="resetAllBtn" style="padding:0.5rem 0.9rem; font-size:0.85rem;">
+          <button class="btn btn-secondary" id="resetAllBtn" style="padding:0.5rem 0.85rem; font-size:0.85rem;">
             <i class="fa-solid fa-rotate-left"></i> Restore Defaults
           </button>
         </div>
@@ -286,6 +295,6 @@
 
   <div class="toast-container" id="toastContainer"></div>
 
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=13"></script>
 </body>
 </html>
