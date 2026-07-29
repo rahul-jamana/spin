@@ -146,7 +146,7 @@ let appState = {
 let canvas, ctx;
 let currentAngle = 0;
 let spinVelocity = 0;
-let spinDeceleration = 0.985;
+let spinDeceleration = 0.99658; // Deceleration calibrated for ~30 seconds spin duration
 let animationFrameId = null;
 let audioCtx = null;
 
@@ -427,7 +427,7 @@ function spinWheel() {
   appState.isSpinning = true;
   document.getElementById('spinBtn').disabled = true;
 
-  spinVelocity = Math.random() * 0.35 + 0.45;
+  spinVelocity = Math.random() * 0.2 + 0.85;
   animateSpin();
 }
 
