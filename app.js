@@ -270,7 +270,7 @@ function initCanvas() {
   drawWheel();
 }
 
-// Strict Branch Filtering
+// Strict Branch Filtering: Excludes claimed problems permanently from the wheel!
 function getFilteredProblems() {
   const b1 = document.getElementById('s1Branch')?.value || '';
   const b2 = document.getElementById('s2Branch')?.value || '';
@@ -294,7 +294,7 @@ function getFilteredProblems() {
   return filtered;
 }
 
-// Draw Wheel Function
+// Draw Wheel Function - Uses exact Problem ID (e.g., PS-1, PS-2, PS-5) of remaining unassigned problems!
 function drawWheel() {
   if (!ctx) return;
   const size = 500;
@@ -322,9 +322,9 @@ function drawWheel() {
     ctx.fillStyle = '#cbd5e1';
     ctx.font = 'bold 15px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('No Problems Available', centerX, centerY - 10);
+    ctx.fillText('All Problems Allocated!', centerX, centerY - 10);
     ctx.font = '12px Inter, sans-serif';
-    ctx.fillText('Select different branch or reset log', centerX, centerY + 12);
+    ctx.fillText('Clear log in Admin Panel to spin again', centerX, centerY + 12);
     ctx.restore();
     return;
   }
@@ -344,6 +344,7 @@ function drawWheel() {
   for (let i = 0; i < numSlices; i++) {
     const startA = i * sliceAngle;
     const endA = (i + 1) * sliceAngle;
+    const item = problems[i];
 
     ctx.beginPath();
     ctx.moveTo(0, 0);
@@ -367,7 +368,8 @@ function drawWheel() {
 
     ctx.font = `bold ${fontSize}px "Outfit", sans-serif`;
 
-    const sliceLabel = `PS-${i + 1}`;
+    // Render EXACT problem ID (e.g. PS-2, PS-5) so assigned numbers disappear!
+    const sliceLabel = item.id;
     ctx.fillText(sliceLabel, radius - 25, fontSize / 3.2);
     ctx.restore();
   }
@@ -408,7 +410,7 @@ function spinWheel() {
 
   const problems = getFilteredProblems();
   if (problems.length === 0) {
-    showToast('❌ No available problem statements for this selected branch!');
+    showToast('❌ No available unassigned problem statements for this branch!');
     return;
   }
 
@@ -465,14 +467,13 @@ function determineWinner() {
   const winIndex = Math.floor(pointerAngle / sliceAngle) % numSlices;
 
   const wonProblem = problems[winIndex];
-  const psDisplayId = `PS-${winIndex + 1}`;
 
   const assignmentRecord = {
     timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
     team: appState.currentTeam,
     problem: {
       ...wonProblem,
-      displayId: psDisplayId
+      displayId: wonProblem.id
     }
   };
 
@@ -571,9 +572,9 @@ function updateUI() {
     const tags = [b1, b2].filter(Boolean).map(b => 
       `<span class="tag" style="background:${BRANCHES[b]?.color}">${BRANCHES[b]?.code}</span>`
     ).join(' + ');
-    banner.innerHTML = `Loaded <strong>${numAvailable} branch problem(s)</strong> (PS-1 to PS-${numAvailable}) for: <div class="tag-group">${tags}</div>`;
+    banner.innerHTML = `Loaded <strong>${numAvailable} unassigned problem(s)</strong> for: <div class="tag-group">${tags}</div>`;
   } else {
-    banner.innerHTML = `<span>Wheel loaded with <strong>${numAvailable} problems</strong> (Select branches to filter)</span>`;
+    banner.innerHTML = `<span>Wheel loaded with <strong>${numAvailable} unassigned problem(s)</strong></span>`;
   }
 
   renderAssignedTable();
@@ -653,7 +654,7 @@ function renderAdminProblemsList() {
   }
 
   container.innerHTML = appState.problems.map((p, idx) => {
-    const psLabel = `PS-${idx + 1}`;
+    const psLabel = p.id;
     const branchBadges = p.branches.map(b => 
       `<span class="tag" style="background:${BRANCHES[b]?.color || '#4f46e5'}; font-size:0.65rem; padding:0.1rem 0.35rem; margin-right:0.2rem;">${b}</span>`
     ).join('');
@@ -769,7 +770,7 @@ function exportAssignedCSV() {
     csvContent += row + '\n';
   });
 
-  const encodedUri = encodeURI(encodeURI(csvContent));
+  const encodedUri = encodeURI(csvContent);
   const link = document.createElement('a');
   link.setAttribute('href', encodedUri);
   link.setAttribute('download', `hackathon_teams_${Date.now()}.csv`);
