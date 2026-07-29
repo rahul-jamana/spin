@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <defs>
+    <!-- Blue Gradients matching Ayush Technologies Logo -->
+    <linearGradient id="atBlueGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="50%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#3b82f6" />
+    </linearGradient>
+
+    <linearGradient id="orbitGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a" />
+      <stop offset="50%" stop-color="#1d4ed8" />
+      <stop offset="100%" stop-color="#60a5fa" />
+    </linearGradient>
+  </defs>
+
+  <!-- Background Canvas -->
+  <rect width="500" height="500" rx="40" fill="#ffffff" />
+
+  <!-- Stylized "A" Triangle & Swoop -->
+  <g transform="translate(40, 20)">
+    <!-- Main A Pillar Left -->
+    <path d="M 180 80 L 110 320 L 160 320 L 195 200 L 235 200 L 210 110 Z" fill="url(#atBlueGrad)" />
+    
+    <!-- T Top Horizontal Bar & Stem -->
+    <path d="M 175 140 L 330 140 C 320 170, 310 180, 290 180 L 270 180 L 270 320 L 220 320 L 220 180 L 175 180 Z" fill="url(#atBlueGrad)" />
+    
+    <!-- Dynamic Orbit Swoop Line -->
+    <path d="M 110 300 C 120 170, 260 100, 350 140 C 370 150, 360 170, 335 180 C 260 140, 150 200, 130 290 Z" fill="url(#orbitGrad)" />
+
+    <!-- Tech Pixel Dots Top Right -->
+    <rect x="350" y="110" width="14" height="14" fill="#2563eb" />
+    <rect x="370" y="90" width="14" height="14" fill="#3b82f6" />
+    <rect x="390" y="130" width="12" height="12" fill="#1d4ed8" />
+    <rect x="375" y="145" width="10" height="10" fill="#60a5fa" />
+    <rect x="395" y="105" width="12" height="12" fill="#1e3a8a" />
+  </g>
+</svg>
