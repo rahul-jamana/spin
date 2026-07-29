@@ -270,6 +270,7 @@ function initCanvas() {
   drawWheel();
 }
 
+// Strict Branch Filtering: Only returns problems tagged with the selected student duo's branch!
 function getFilteredProblems() {
   const b1 = document.getElementById('s1Branch')?.value || '';
   const b2 = document.getElementById('s2Branch')?.value || '';
@@ -282,15 +283,18 @@ function getFilteredProblems() {
     available = available.filter(p => !claimedIds.has(p.id));
   }
 
+  // If no branch is selected yet, return the full available pool
   if (!b1 && !b2) return available;
 
   const selectedBranches = [b1, b2].filter(Boolean);
+  
+  // Filter STRICTLY for problem statements matching Student 1 or Student 2's branch
   const filtered = available.filter(p => {
     if (p.branches.includes('All')) return true;
     return selectedBranches.some(b => p.branches.includes(b));
   });
 
-  return filtered.length > 0 ? filtered : available;
+  return filtered;
 }
 
 // Draw Wheel Function - Labeled strictly as PS-1, PS-2, PS-3, ... PS-N
@@ -319,9 +323,11 @@ function drawWheel() {
     ctx.stroke();
 
     ctx.fillStyle = '#cbd5e1';
-    ctx.font = 'bold 16px Inter, sans-serif';
+    ctx.font = 'bold 15px Inter, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('No Problems Available!', centerX, centerY);
+    ctx.fillText('No Problems for Selected Branch', centerX, centerY - 10);
+    ctx.font = '12px Inter, sans-serif';
+    ctx.fillText('Add matching problems in Admin Panel', centerX, centerY + 12);
     ctx.restore();
     return;
   }
@@ -411,7 +417,7 @@ function spinWheel() {
 
   const problems = getFilteredProblems();
   if (problems.length === 0) {
-    showToast('❌ No available problem statements for this combination!');
+    showToast('❌ No available problem statements for this selected branch!');
     return;
   }
 
@@ -577,9 +583,9 @@ function updateUI() {
     const tags = [b1, b2].filter(Boolean).map(b => 
       `<span class="tag" style="background:${BRANCHES[b]?.color}">${BRANCHES[b]?.code}</span>`
     ).join(' + ');
-    banner.innerHTML = `Loaded <strong>${numAvailable} problems</strong> (PS-1 to PS-${numAvailable}) for: <div class="tag-group">${tags}</div>`;
+    banner.innerHTML = `Loaded <strong>${numAvailable} branch problem(s)</strong> (PS-1 to PS-${numAvailable}) for: <div class="tag-group">${tags}</div>`;
   } else {
-    banner.innerHTML = `<span>Wheel loaded with <strong>${numAvailable} problems</strong> (PS-1 to PS-${numAvailable})</span>`;
+    banner.innerHTML = `<span>Wheel loaded with <strong>${numAvailable} problems</strong> (Select branches to filter)</span>`;
   }
 
   renderAssignedTable();
@@ -624,7 +630,6 @@ function setupEventListeners() {
   document.getElementById('addProblemForm')?.addEventListener('submit', handleAddProblem);
   document.getElementById('exportCsvBtn')?.addEventListener('click', exportAssignedCSV);
   
-  // Admin Reset & Delete All Actions
   document.getElementById('resetAllBtn')?.addEventListener('click', resetAllData);
   document.getElementById('deleteAllProblemsBtn')?.addEventListener('click', deleteAllProblems);
 
@@ -717,7 +722,6 @@ window.deleteProblem = function(targetId) {
   }
 };
 
-// Delete All Problems
 function deleteAllProblems() {
   if (confirm('⚠️ Are you sure you want to delete ALL problem statements from the pool?')) {
     appState.problems = [];
