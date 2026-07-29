@@ -1,6 +1,6 @@
 // Branch Definitions & Classic Colors
 const BRANCHES = {
-  CS: { name: 'Computer Science', code: 'CS', color: '#4f46e5' },
+  CS: { name: 'Computer Science', code: 'CS', color: '#2563eb' },
   DS: { name: 'Data Science', code: 'DS', color: '#0284c7' },
   Agri: { name: 'Agriculture', code: 'Agri', color: '#16a34a' },
   Aero: { name: 'Aerospace Engineering', code: 'Aero', color: '#d97706' },
