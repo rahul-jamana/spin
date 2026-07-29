@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hackathon Problem Statement Spinner</title>
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas" style="position:fixed; top:0; left:0; width:100vw; height:100vh; pointer-events:none; z-index:1500;"></canvas>
+
+  <!-- Classic Navbar -->
+  <header class="navbar">
+    <div class="brand">
+      <div class="brand-icon">
+        <i class="fa-solid fa-arrows-spin"></i>
+      </div>
+      <div class="brand-text">
+        <h1>Hackathon Problem Spinner</h1>
+        <p>Cross-Discipline Student Duo Allocator</p>
+      </div>
+    </div>
+    
+    <div class="nav-actions">
+      <div class="stats-badge">
+        <span>Available:</span> <strong id="availCountBadge">0</strong> / <span id="totalCountBadge">0</span>
+      </div>
+      <button class="btn btn-secondary" id="openAdminBtn">
+        <i class="fa-solid fa-gear"></i> Admin Panel
+      </button>
+    </div>
+  </header>
+
+  <!-- Main App Layout -->
+  <main class="app-container">
+
+    <!-- Left Column: Team Registration Form -->
+    <section class="glass-panel">
+      <h2 class="panel-title">
+        <i class="fa-solid fa-users"></i> Team Duo Registration
+      </h2>
+
+      <form id="teamForm" onsubmit="event.preventDefault();">
+        <div class="form-group">
+          <label class="form-label" for="teamName">Team Name</label>
+          <input type="text" id="teamName" class="form-control" placeholder="Enter Team Name" required>
+        </div>
+
+        <!-- Student 1 Card -->
+        <div class="student-card">
+          <div class="student-card-header">
+            <span>Student 1</span>
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label class="form-label" for="s1Name">Student 1 Name</label>
+            <input type="text" id="s1Name" class="form-control" placeholder="Full Name" required>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="s1Branch">Branch</label>
+            <select id="s1Branch" class="form-select" required>
+              <option value="">Select Branch...</option>
+              <option value="CS">Computer Science (CS)</option>
+              <option value="DS">Data Science (DS)</option>
+              <option value="Agri">Agriculture (Agri)</option>
+              <option value="Aero">Aerospace Engineering (Aero)</option>
+              <option value="Mech">Mechanical Engineering (Mech)</option>
+              <option value="EEE">Electrical & Electronics (EEE)</option>
+              <option value="ECE">Electronics & Communication (ECE)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Student 2 Card -->
+        <div class="student-card">
+          <div class="student-card-header">
+            <span>Student 2</span>
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div class="form-group" style="margin-bottom:0.75rem;">
+            <label class="form-label" for="s2Name">Student 2 Name</label>
+            <input type="text" id="s2Name" class="form-control" placeholder="Full Name" required>
+          </div>
+          <div class="form-group" style="margin-bottom:0;">
+            <label class="form-label" for="s2Branch">Branch</label>
+            <select id="s2Branch" class="form-select" required>
+              <option value="">Select Branch...</option>
+              <option value="CS">Computer Science (CS)</option>
+              <option value="DS">Data Science (DS)</option>
+              <option value="Agri">Agriculture (Agri)</option>
+              <option value="Aero">Aerospace Engineering (Aero)</option>
+              <option value="Mech">Mechanical Engineering (Mech)</option>
+              <option value="EEE">Electrical & Electronics (EEE)</option>
+              <option value="ECE">Electronics & Communication (ECE)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="button" id="spinBtn" class="btn btn-primary btn-block" style="margin-top:0.5rem; padding:0.9rem;">
+          <i class="fa-solid fa-arrows-spin"></i> Spin Wheel For Problem
+        </button>
+      </form>
+    </section>
+
+    <!-- Right Column: Canvas Spinner -->
+    <section class="glass-panel spinner-section">
+      
+      <!-- Filter Banner Status -->
+      <div class="filter-banner" id="branchBanner">
+        <span>Wheel loaded with problems</span>
+      </div>
+
+      <!-- Spinner Canvas Container -->
+      <div class="spinner-wrapper">
+        <!-- Top Pointer Indicator -->
+        <div class="spinner-pointer">
+          <svg viewBox="0 0 24 32">
+            <path d="M12 32 L0 0 L24 0 Z"></path>
+          </svg>
+        </div>
+
+        <!-- Wheel Canvas -->
+        <canvas id="wheelCanvas"></canvas>
+
+        <!-- Center Spin Button -->
+        <button class="center-spin-btn" id="centerSpinBtn" onclick="document.getElementById('spinBtn').click();">
+          SPIN
+        </button>
+      </div>
+
+    </section>
+
+    <!-- Full Width Table: Assigned Teams -->
+    <section class="glass-panel full-width-section">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem;">
+        <h2 class="panel-title" style="margin-bottom:0;">
+          <i class="fa-solid fa-list-check"></i> Assigned Teams Log
+        </h2>
+        <button class="btn btn-secondary" id="exportCsvBtn" style="padding:0.4rem 0.9rem; font-size:0.85rem;">
+          <i class="fa-solid fa-file-csv"></i> Download CSV
+        </button>
+      </div>
+
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Team Name</th>
+              <th>Student Duo & Branches</th>
+              <th>Problem ID</th>
+              <th>Assigned Problem Title</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="assignedTeamsTbody">
+            <tr>
+              <td colspan="5" class="empty-state">No teams assigned yet. Fill details & spin!</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Victory Result Modal -->
+  <div class="modal-overlay" id="victoryModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 class="modal-title">🎉 Problem Allocated!</h3>
+        <button class="modal-close" id="closeVictoryBtn">&times;</button>
+      </div>
+
+      <div class="victory-card">
+        <div class="victory-badge">Assignment Card</div>
+        <div class="problem-id-tag" id="resPsId">PS-1</div>
+        <h3 class="problem-title-lg" id="resPsTitle">Problem Title</h3>
+        
+        <div class="meta-grid">
+          <div class="meta-item">
+            <label>Team Name</label>
+            <span id="resTeamName">Team Name</span>
+          </div>
+          <div class="meta-item">
+            <label>Student 1</label>
+            <span id="resS1">Student 1</span>
+          </div>
+          <div class="meta-item">
+            <label>Student 2</label>
+            <span id="resS2">Student 2</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Relevant Engineering Branches</label>
+          <div class="tag-group" id="resPsBranches"></div>
+        </div>
+
+        <p class="problem-desc" id="resPsDesc">Description...</p>
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:0.75rem; margin-top:1.5rem;" class="modal-footer">
+        <button class="btn btn-secondary" id="printCardBtn">
+          <i class="fa-solid fa-print"></i> Print Assignment Card
+        </button>
+        <button class="btn btn-primary" onclick="closeResultModal()">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div class="modal-overlay" id="adminModal">
+    <div class="modal-content" style="max-width:700px;">
+      <div class="modal-header">
+        <h3 class="modal-title"><i class="fa-solid fa-gear"></i> Admin Panel</h3>
+        <button class="modal-close" id="closeAdminBtn">&times;</button>
+      </div>
+
+      <!-- Add Problem Form -->
+      <div style="background:#0f172a; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1.5rem;">
+        <h4 style="margin-bottom:1rem; font-family:var(--font-heading); color:#38bdf8;">Add Problem Statement</h4>
+        
+        <form id="addProblemForm">
+          <div style="display:grid; grid-template-columns: 1fr 2fr; gap:1rem;">
+            <div class="form-group">
+              <label class="form-label">Problem ID</label>
+              <input type="text" id="newPsId" class="form-control" placeholder="e.g. PS-21" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Problem Title</label>
+              <input type="text" id="newPsTitle" class="form-control" placeholder="Title" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Target Engineering Branches</label>
+            <div style="display:flex; flex-wrap:wrap; gap:0.75rem; background:#1e293b; padding:0.75rem; border-radius:var(--radius-sm);">
+              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="CS" checked> Computer Science (CS)</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="DS"> Data Science (DS)</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="Agri"> Agriculture (Agri)</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="Aero"> Aerospace (Aero)</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="Mech"> Mechanical (Mech)</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="EEE"> EEE</label>
+              <label style="font-size:0.85rem;"><input type="checkbox" class="branch-checkbox" value="ECE"> ECE</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea id="newPsDesc" class="form-control" rows="2" placeholder="Brief problem statement description..."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn-accent">
+            <i class="fa-solid fa-plus"></i> Add Problem
+          </button>
+        </form>
+      </div>
+
+      <!-- Problem Pool List -->
+      <h4 style="margin-bottom:0.75rem; font-family:var(--font-heading);">Problem Statements Pool</h4>
+      <div id="adminProblemsList" style="max-height:220px; overflow-y:auto; margin-bottom:1.5rem;">
+        <!-- Dynamic items -->
+      </div>
+
+      <div style="border-top:1px solid var(--border-color); padding-top:1rem; display:flex; justify-content:space-between; align-items:center;">
+        <button class="btn btn-danger" id="resetAllBtn">
+          <i class="fa-solid fa-rotate-left"></i> Reset System Defaults
+        </button>
+        <button class="btn btn-secondary" onclick="closeAdminModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="app.js?v=6"></script>
+</body>
+</html>
